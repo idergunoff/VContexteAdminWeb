@@ -1,5 +1,6 @@
-from jose import jwt
+from jose import JWTError, jwt
 from datetime import datetime, timedelta
+from fastapi import Cookie, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 
 from connect import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, pwd_context, fake_users_db
@@ -23,4 +24,23 @@ def create_access_token(data: dict):
     expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     data.update({"exp": expire})
     return jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def require_admin_session(access_token: str | None = Cookie(default=None)) -> None:
+    invalid_session = HTTPException(status_code=401, detail="Invalid admin session")
+    if not access_token or not access_token.startswith("Bearer "):
+        raise invalid_session
+
+    try:
+        claims = jwt.decode(
+            access_token.removeprefix("Bearer "),
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"require_exp": True, "require_sub": True},
+        )
+    except JWTError as exc:
+        raise invalid_session from exc
+
+    if claims["sub"] not in fake_users_db:
+        raise invalid_session
 

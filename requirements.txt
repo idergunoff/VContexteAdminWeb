@@ -1,0 +1,2 @@
+# Additional dependency for recognizing emoji-only fact placeholders.
+emoji>=2.15,<3

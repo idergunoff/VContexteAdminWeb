@@ -294,6 +294,14 @@ class HintPixel(Base):
     word = relationship('Word', back_populates='pixel')
 
 
+class HintHit(Base):
+    __tablename__ = 'hint_hit'
+
+    id = Column(Integer, primary_key=True)
+    word_id = Column(Integer, ForeignKey('word.id'))
+    link = Column(Text)
+
+
 class HintCrash(Base):
     __tablename__ = 'hint_crash'
 
