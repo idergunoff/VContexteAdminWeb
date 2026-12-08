@@ -50,6 +50,8 @@ async def load_model():
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
     path = request.url.path
+    if request.method == "GET" and path in ("/word/upcoming", "/word/upcoming/"):
+        return await call_next(request)
     if path.startswith("/") and not path.startswith(("/login", f"{AGENT_API_PREFIX}/")):
         token = request.cookies.get("access_token")
         if not token:
