@@ -8,6 +8,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 
+from agent_api import AGENT_API_PREFIX, router as agent_router
 from auth import authenticate_user, create_access_token
 
 from pydantic import BaseModel
@@ -31,6 +32,7 @@ app = FastAPI()
 
 app.include_router(word_router, prefix="/word", tags=["Word"])
 app.include_router(duel_router, prefix="/duel", tags=["Duel"])
+app.include_router(agent_router)
 
 # Подключение статики и шаблонизатора
 templates = Jinja2Templates(directory="templates")
@@ -47,7 +49,8 @@ async def load_model():
 
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
-    if request.url.path.startswith("/") and not request.url.path.startswith("/login"):
+    path = request.url.path
+    if path.startswith("/") and not path.startswith(("/login", f"{AGENT_API_PREFIX}/")):
         token = request.cookies.get("access_token")
         if not token:
             return RedirectResponse("/login")
