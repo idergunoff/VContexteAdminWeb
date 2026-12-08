@@ -4,14 +4,13 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import emoji
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import delete, func, inspect, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from auth import require_admin_session
 from model import (
     Duel, HintCrash, HintEmojik, HintHit, HintPixel, ResultControl, Trying,
     UpdateTime, User, Word, WordFact, WordStat, get_session,
@@ -163,7 +162,7 @@ async def get_words():
             "users": [{"id": user.id, "username": user.username, "tg_id": user.tg_id} for user in users]}
 
 
-@router.get("/upcoming", dependencies=[Depends(require_admin_session)])
+@router.get("/upcoming")
 async def get_upcoming_words(response: Response) -> UpcomingWordsResponse:
     response.headers["Cache-Control"] = "no-store"
 
